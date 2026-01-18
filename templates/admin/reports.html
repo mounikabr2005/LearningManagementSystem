@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<h2>System Reports</h2>
+
+<div class="card">
+    <h3>Course Enrollments</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Course</th>
+                <th>Enrollments</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for course in course_enrollments %}
+            <tr>
+                <td>{{ course.title }}</td>
+                <td>{{ course.enrollments }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>Top Students (By Submissions)</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Total Submissions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in top_students %}
+            <tr>
+                <td>{{ student.username }}</td>
+                <td>{{ student.submissions }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+{% endblock %}

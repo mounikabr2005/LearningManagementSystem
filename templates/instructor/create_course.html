@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Create Course{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="card">
+        <h2>Create New Course</h2>
+        
+        <form method="POST" action="{{ url_for('instructor.create_course') }}">
+            <div class="form-group">
+                <label for="title">Course Title *</label>
+                <input type="text" id="title" name="title" required placeholder="e.g., Introduction to Python">
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Course Description *</label>
+                <textarea id="description" name="description" rows="5" required placeholder="Describe your course..."></textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn">Create Course</button>
+                <a href="{{ url_for('instructor.dashboard') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.form-container {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+}
+</style>
+{% endblock %}

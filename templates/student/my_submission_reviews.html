@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}My Submission Reviews{% endblock %}
+
+{% block content %}
+<h2>Peer Reviews for Your Submission</h2>
+<p class="subtitle">{{ submission.assignment_title }}</p>
+
+<div class="card submission-info-card">
+    <h3>Your Submission</h3>
+    <p><strong>Submitted:</strong> {{ submission.submitted_at.strftime('%Y-%m-%d %H:%M') }}</p>
+    <a href="{{ url_for('static', filename=submission.file_path) }}" target="_blank" class="btn btn-sm">View Your Submission</a>
+</div>
+
+{% if reviews %}
+    <h3>Reviews from Your Peers ({{ reviews|length }})</h3>
+    
+    {% for review in reviews %}
+    <div class="card review-card">
+        <div class="review-header">
+            <div>
+                <strong>{{ review.reviewer_name }}</strong>
+                <div class="rating">
+                    {% for i in range(review.rating) %}⭐{% endfor %}
+                    <span>({{ review.rating }}/5)</span>
+                </div>
+            </div>
+            <small>{{ review.reviewed_at.strftime('%Y-%m-%d %H:%M') }}</small>
+        </div>
+        
+        <div class="review-comments">
+            <p>{{ review.comments }}</p>
+        </div>
+    </div>
+    {% endfor %}
+    
+    <div class="review-summary card">
+        <h4>Summary</h4>
+        <p><strong>Average Rating:</strong> 
+            {% set avg = (reviews | sum(attribute='rating')) / (reviews | length) %}
+            {{ "%.1f" | format(avg) }}/5.0
+            ({{ reviews|length }} reviews)
+        </p>
+    </div>
+{% else %}
+    <div class="card">
+        <p>No peer reviews yet. Your peers haven't reviewed your work.</p>
+    </div>
+{% endif %}
+
+<a href="{{ url_for('student.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+
+<style>
+.subtitle {
+    color: #666;
+    margin-bottom: 30px;
+}
+
+.submission-info-card {
+    background-color: #e7f3ff;
+    border-left: 4px solid #007bff;
+    margin-bottom: 30px;
+}
+
+.review-card {
+    margin-bottom: 20px;
+    border-left: 4px solid #28a745;
+}
+
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.review-header strong {
+    color: #333;
+    font-size: 16px;
+}
+
+.rating {
+    color: #ffc107;
+    margin-top: 5px;
+}
+
+.rating span {
+    color: #666;
+    margin-left: 5px;
+}
+
+.review-comments {
+    line-height: 1.8;
+    color: #333;
+}
+
+.review-summary {
+    background-color: #f8f9fa;
+    border-left: 4px solid #007bff;
+}
+
+.review-summary h4 {
+    color: #333;
+    margin-bottom: 10px;
+}
+</style>
+{% endblock %}

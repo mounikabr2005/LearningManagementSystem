@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Assignments{% endblock %}
+
+{% block content %}
+<h2>Course Assignments</h2>
+
+<div class="assignments-list">
+    {% if assignments %}
+        {% for assignment in assignments %}
+        <div class="card assignment-card">
+            <h3>{{ assignment.title }}</h3>
+            <p>{{ assignment.description }}</p>
+            
+            <div class="assignment-details">
+                <p><strong>Max Score:</strong> {{ assignment.max_score }}</p>
+                <p><strong>Due Date:</strong> {{ assignment.due_date }}</p>
+                <p><strong>Posted:</strong> {{ assignment.created_at.strftime('%Y-%m-%d') }}</p>
+            </div>
+            
+            {% if assignment.submitted %}
+                <div class="submitted-badge">
+                    <p>✓ Submitted on {{ assignment.submission.submitted_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                    {% if assignment.submission.score is not none %}
+                        <p><strong>Score:</strong> {{ assignment.submission.score }}/{{ assignment.max_score }}</p>
+                        {% if assignment.submission.feedback %}
+                            <p><strong>Feedback:</strong> {{ assignment.submission.feedback }}</p>
+                        {% endif %}
+                    {% else %}
+                        <p class="pending">Pending grading...</p>
+                    {% endif %}
+                    <a href="{{ url_for('student.my_submission_reviews', submission_id=assignment.submission.id) }}" class="btn btn-sm btn-info">View Peer Reviews</a>
+                </div>
+            {% else %}
+                <a href="{{ url_for('student.submit_assignment', assignment_id=assignment.id) }}" class="btn">Submit Assignment</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="card">
+            <p>No assignments available yet.</p>
+        </div>
+    {% endif %}
+</div>
+
+<a href="{{ url_for('student.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+
+<style>
+.assignments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.assignment-card {
+    border-left: 4px solid #007bff;
+}
+
+.assignment-card h3 {
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.assignment-details {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    margin: 15px 0;
+}
+
+.assignment-details p {
+    margin: 5px 0;
+}
+
+.submitted-badge {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 15px;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+
+.submitted-badge p {
+    margin: 5px 0;
+}
+
+.pending {
+    color: #856404;
+    background-color: #fff3cd;
+    padding: 10px;
+    border-radius: 5px;
+    margin-top: 10px;
+    display: inline-block;
+}
+
+.btn-sm {
+    padding: 8px 16px;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+.btn-info {
+    background-color: #17a2b8;
+    color: white;
+}
+
+.btn-info:hover {
+    background-color: #138496;
+}
+</style>
+{% endblock %}

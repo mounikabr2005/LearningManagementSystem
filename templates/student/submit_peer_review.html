@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Peer Review{% endblock %}
+
+{% block content %}
+<div class="review-container">
+    <div class="card">
+        <h2>Peer Review: {{ submission.assignment_title }}</h2>
+        <p class="review-info">Reviewing <strong>{{ submission.submitter_name }}</strong>'s submission</p>
+        
+        <div class="submission-details">
+            <h3>Submitted Work</h3>
+            <p><strong>Submitted:</strong> {{ submission.submitted_at.strftime('%Y-%m-%d %H:%M') }}</p>
+            <p><strong>Assignment:</strong> {{ submission.description }}</p>
+            
+            <div class="file-preview">
+                <a href="{{ url_for('static', filename=submission.file_path) }}" target="_blank" class="btn">📄 View Submission</a>
+            </div>
+        </div>
+        
+        <hr>
+        
+        <form method="POST" action="{{ url_for('student.submit_peer_review', submission_id=submission.id) }}" id="reviewForm">
+            <h3>Your Review</h3>
+            
+            <div class="form-group">
+                <label for="rating">Rating (1-5 stars) *</label>
+                <div class="rating-input">
+                    <input type="radio" id="star5" name="rating" value="5" {% if existing_review and existing_review.rating == 5 %}checked{% endif %} required>
+                    <label for="star5">⭐⭐⭐⭐⭐ Excellent</label>
+                    
+                    <input type="radio" id="star4" name="rating" value="4" {% if existing_review and existing_review.rating == 4 %}checked{% endif %}>
+                    <label for="star4">⭐⭐⭐⭐ Good</label>
+                    
+                    <input type="radio" id="star3" name="rating" value="3" {% if existing_review and existing_review.rating == 3 %}checked{% endif %}>
+                    <label for="star3">⭐⭐⭐ Average</label>
+                    
+                    <input type="radio" id="star2" name="rating" value="2" {% if existing_review and existing_review.rating == 2 %}checked{% endif %}>
+                    <label for="star2">⭐⭐ Below Average</label>
+                    
+                    <input type="radio" id="star1" name="rating" value="1" {% if existing_review and existing_review.rating == 1 %}checked{% endif %}>
+                    <label for="star1">⭐ Poor</label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="comments">Comments and Feedback *</label>
+                <textarea id="comments" name="comments" rows="8" required placeholder="Provide constructive feedback on the work quality, completeness, presentation, etc.">{% if existing_review %}{{ existing_review.comments }}{% endif %}</textarea>
+                <small>Be constructive and respectful in your feedback</small>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn">{% if existing_review %}Update Review{% else %}Submit Review{% endif %}</button>
+                <a href="{{ url_for('student.peer_reviews', course_id=submission.course_id) }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.review-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.review-info {
+    color: #666;
+    margin-bottom: 20px;
+    font-size: 16px;
+}
+
+.submission-details {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 5px;
+    margin: 20px 0;
+}
+
+.submission-details h3 {
+    color: #333;
+    margin-bottom: 15px;
+}
+
+.file-preview {
+    margin-top: 15px;
+}
+
+.rating-input {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.rating-input input[type="radio"] {
+    width: auto;
+    margin-right: 10px;
+}
+
+.rating-input label {
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+.rating-input label:hover {
+    background-color: #f8f9fa;
+}
+
+.rating-input input[type="radio"]:checked + label {
+    background-color: #e7f3ff;
+    font-weight: 500;
+}
+
+hr {
+    margin: 30px 0;
+    border: none;
+    border-top: 2px solid #e9ecef;
+}
+</style>
+
+<script>
+document.getElementById('reviewForm').addEventListener('submit', function(e) {
+    const rating = document.querySelector('input[name="rating"]:checked');
+    const comments = document.getElementById('comments').value.trim();
+    
+    if (!rating) {
+        e.preventDefault();
+        alert('Please select a rating');
+        return false;
+    }
+    
+    if (comments.length < 20) {
+        e.preventDefault();
+        alert('Please provide more detailed feedback (at least 20 characters)');
+        return false;
+    }
+});
+</script>
+{% endblock %}

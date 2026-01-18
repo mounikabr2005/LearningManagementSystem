@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Grade Submissions{% endblock %}
+
+{% block content %}
+<h2>Grade Student Submissions</h2>
+
+{% if submissions %}
+    {% for submission in submissions %}
+    <div class="card submission-card">
+        <div class="submission-header">
+            <h3>{{ submission.assignment_title }}</h3>
+            <span class="badge">Student: {{ submission.username }}</span>
+        </div>
+        
+        <p><strong>Submitted:</strong> {{ submission.submitted_at.strftime('%Y-%m-%d %H:%M') }}</p>
+        <p><strong>File:</strong> <a href="{{ url_for('static', filename=submission.file_path) }}" target="_blank">Download Submission</a></p>
+        
+        {% if submission.score is not none %}
+            <div class="graded">
+                <p><strong>Score:</strong> {{ submission.score }}/{{ submission.max_score }}</p>
+                <p><strong>Feedback:</strong> {{ submission.feedback }}</p>
+            </div>
+        {% else %}
+            <form method="POST" action="{{ url_for('instructor.grade_submission', submission_id=submission.id) }}" class="grade-form">
+                <div class="form-group">
+                    <label for="score">Score (out of {{ submission.max_score }})</label>
+                    <input type="number" name="score" required min="0" max="{{ submission.max_score }}" placeholder="0-{{ submission.max_score }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="feedback">Feedback</label>
+                    <textarea name="feedback" rows="3" placeholder="Provide feedback..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-sm">Submit Grade</button>
+            </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p>No submissions yet.</p>
+    </div>
+{% endif %}
+
+<a href="{{ url_for('instructor.view_course', course_id=course_id) }}" class="btn">Back to Course</a>
+<a href="{{ url_for('instructor.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+
+<style>
+.submission-card {
+    margin-bottom: 20px;
+}
+
+.submission-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.badge {
+    background-color: #007bff;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 3px;
+    font-size: 14px;
+}
+
+.graded {
+    background-color: #d4edda;
+    padding: 15px;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+
+.grade-form {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+
+.grade-form .form-group {
+    margin-bottom: 10px;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2>My Courses</h2>
+    <a href="{{ url_for('student.courses') }}" class="btn">Browse All Courses</a>
+</div>
+
+<div class="grid">
+    {% if courses %}
+        {% for course in courses %}
+        <div class="card course-card">
+            <h3>{{ course.title }}</h3>
+            <p>{{ course.description }}</p>
+            
+            <div class="course-actions">
+    <a href="{{ url_for('student.materials', course_id=course.id) }}" class="btn btn-sm">View Materials</a>
+    <a href="{{ url_for('student.assignments', course_id=course.id) }}" class="btn btn-sm">Assignments</a>
+        <a href="{{ url_for('student.peer_reviews', course_id=course.id) }}" class="btn btn-sm btn-warning">Peer Reviews</a>
+
+</div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="card">
+            <p>You haven't enrolled in any courses yet.</p>
+            <a href="{{ url_for('student.courses') }}" class="btn">Browse Courses</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.course-card h3 {
+    color: #007bff;
+    margin-bottom: 10px;
+}
+
+.course-actions {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+.btn-sm {
+    padding: 8px 15px;
+    font-size: 14px;
+}
+</style>
+{% endblock %}

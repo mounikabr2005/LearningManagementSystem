@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Course Materials{% endblock %}
+
+{% block content %}
+<h2>Course Materials</h2>
+
+<div class="materials-list">
+    {% if materials %}
+        {% for material in materials %}
+        <div class="card material-card">
+            <div class="material-header">
+                <h3>{{ material.title }}</h3>
+                <span class="badge badge-{{ material.material_type }}">{{ material.material_type|upper }}</span>
+            </div>
+            
+            <p><small>Uploaded: {{ material.uploaded_at.strftime('%Y-%m-%d') }}</small></p>
+            
+            <div class="material-preview">
+                {% if material.material_type == 'video' %}
+                    <video controls width="100%">
+                        <source src="{{ url_for('static', filename=material.file_path) }}">
+                    </video>
+                {% elif material.material_type == 'image' %}
+                    <img src="{{ url_for('static', filename=material.file_path) }}" alt="{{ material.title }}" style="max-width: 100%;">
+                {% elif material.material_type == 'pdf' %}
+                    <a href="{{ url_for('static', filename=material.file_path) }}" target="_blank" class="btn">View PDF</a>
+                {% endif %}
+            </div>
+            
+            <a href="{{ url_for('static', filename=material.file_path) }}" download class="btn btn-sm">Download</a>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="card">
+            <p>No materials available yet.</p>
+        </div>
+    {% endif %}
+</div>
+
+<a href="{{ url_for('student.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+
+<style>
+.materials-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.material-card {
+    border-left: 4px solid #007bff;
+}
+
+.material-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.badge-video { background-color: #dc3545; }
+.badge-image { background-color: #28a745; }
+.badge-pdf { background-color: #ffc107; }
+
+.material-preview {
+    margin: 15px 0;
+}
+</style>
+{% endblock %}

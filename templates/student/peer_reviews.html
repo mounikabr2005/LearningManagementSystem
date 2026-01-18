@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Peer Reviews{% endblock %}
+
+{% block content %}
+<h2>📝 Peer Review Assignments</h2>
+<p class="subtitle">Review your peers' work and provide constructive feedback</p>
+
+{% if assignments %}
+    {% for assignment in assignments %}
+        {% if assignment.peer_reviews %}
+        <div class="card assignment-review-card">
+            <h3>{{ assignment.title }}</h3>
+            <p>{{ assignment.description[:150] }}...</p>
+            
+            <div class="review-stats">
+                <span class="badge badge-info">{{ assignment.pending_reviews }} Pending</span>
+                <span class="badge badge-success">{{ assignment.completed_reviews }} Completed</span>
+            </div>
+            
+            <div class="peer-submissions">
+                <h4>Submissions to Review:</h4>
+                {% for review in assignment.peer_reviews %}
+                <div class="peer-submission-item">
+                    <div class="submission-info">
+                        <strong>{{ review.submitter_name }}'s Submission</strong>
+                        <small>Submitted: {{ review.submitted_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                    </div>
+                    
+                    {% if review.review_id %}
+                        <div class="review-status completed">
+                            <span>✓ Reviewed</span>
+                            <a href="{{ url_for('student.submit_peer_review', submission_id=review.id) }}" class="btn btn-sm">View/Edit Review</a>
+                        </div>
+                    {% else %}
+                        <div class="review-status pending">
+                            <span>⏳ Pending Review</span>
+                            <a href="{{ url_for('student.submit_peer_review', submission_id=review.id) }}" class="btn btn-sm btn-warning">Review Now</a>
+                        </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p>No peer review assignments available yet.</p>
+    </div>
+{% endif %}
+
+<a href="{{ url_for('student.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+
+<style>
+.subtitle {
+    color: #666;
+    margin-bottom: 30px;
+}
+
+.assignment-review-card {
+    margin-bottom: 30px;
+    border-left: 4px solid #007bff;
+}
+
+.assignment-review-card h3 {
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.review-stats {
+    display: flex;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.badge-info {
+    background-color: #17a2b8;
+    color: white;
+    padding: 5px 12px;
+    border-radius: 3px;
+}
+
+.peer-submissions {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 5px;
+    margin-top: 20px;
+}
+
+.peer-submissions h4 {
+    color: #333;
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+.peer-submission-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    border: 1px solid #dee2e6;
+}
+
+.submission-info strong {
+    display: block;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.submission-info small {
+    color: #666;
+}
+
+.review-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.review-status.completed span {
+    color: #28a745;
+    font-weight: 500;
+}
+
+.review-status.pending span {
+    color: #ffc107;
+    font-weight: 500;
+}
+</style>
+{% endblock %}

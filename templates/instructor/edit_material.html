@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Material{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="card">
+        <h2>Edit Material</h2>
+        
+        <form method="POST" action="{{ url_for('instructor.edit_material', material_id=material.id) }}" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="title">Material Title *</label>
+                <input type="text" id="title" name="title" value="{{ material.title }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="material_type">Material Type *</label>
+                <select id="material_type" name="material_type" required>
+                    <option value="video" {% if material.material_type == 'video' %}selected{% endif %}>Video</option>
+                    <option value="image" {% if material.material_type == 'image' %}selected{% endif %}>Image</option>
+                    <option value="pdf" {% if material.material_type == 'pdf' %}selected{% endif %}>PDF</option>
+                </select>
+            </div>
+            
+            <div class="current-file">
+                <p><strong>Current File:</strong> {{ material.file_path.split('/')[-1] }}</p>
+                <a href="{{ url_for('static', filename=material.file_path) }}" target="_blank" class="btn btn-sm">View Current File</a>
+            </div>
+            
+            <div class="form-group">
+                <label for="file">Replace File (leave empty to keep current)</label>
+                <input type="file" id="file" name="file" onchange="previewFile(this)">
+                <div id="filePreview" style="margin-top: 10px; color: #28a745;"></div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn">Update Material</button>
+                <a href="{{ url_for('instructor.view_course', course_id=material.course_id) }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.current-file {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    margin: 15px 0;
+}
+
+.current-file p {
+    margin-bottom: 10px;
+}
+</style>
+{% endblock %}

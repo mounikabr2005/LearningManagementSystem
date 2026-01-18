@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Assignment{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="card">
+        <h2>{{ assignment.title }}</h2>
+        <p>{{ assignment.description }}</p>
+        <p><strong>Max Score:</strong> {{ assignment.max_score }}</p>
+        <p><strong>Due Date:</strong> {{ assignment.due_date }}</p>
+        
+        <hr>
+        
+        <h3>Submit Your Work</h3>
+        <form method="POST" action="{{ url_for('student.submit_assignment', assignment_id=assignment.id) }}" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="file">Upload File *</label>
+                <input type="file" id="file" name="file" required onchange="previewFile(this)">
+                <div id="filePreview" style="margin-top: 10px; color: #28a745;"></div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn">Submit Assignment</button>
+                <a href="{{ url_for('student.dashboard') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

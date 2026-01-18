@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Support Center{% endblock %}
+
+{% block content %}
+<h2>Support Center</h2>
+
+<div class="card">
+    <h3>Support Tickets (Coming Soon)</h3>
+    <p>This feature will allow you to manage user support requests.</p>
+    
+    <div class="support-info">
+        <h4>Contact Information:</h4>
+        <p>Email: support@lms.com</p>
+        <p>Phone: +1 (555) 123-4567</p>
+    </div>
+</div>
+
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+
+<style>
+.support-info {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 5px;
+    margin-top: 20px;
+}
+</style>
+{% endblock %}

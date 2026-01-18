@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>{{ course.title }}</h2>
+        <p>{{ course.description }}</p>
+    </div>
+    <a href="{{ url_for('instructor.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<!-- Course Materials Section -->
+<div class="section-container">
+    <div class="section-header">
+        <h3>📚 Course Materials</h3>
+        <a href="{{ url_for('instructor.add_materials', course_id=course.id) }}" class="btn btn-sm">Add New Material</a>
+    </div>
+    
+    {% if materials %}
+        <div class="materials-grid">
+            {% for material in materials %}
+            <div class="card material-item">
+                <div class="material-header">
+                    <div>
+                        <h4>{{ material.title }}</h4>
+                        <span class="badge badge-{{ material.material_type }}">{{ material.material_type|upper }}</span>
+                    </div>
+                </div>
+                <p><small>Uploaded: {{ material.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</small></p>
+                
+                <div class="item-actions">
+                    <a href="{{ url_for('static', filename=material.file_path) }}" target="_blank" class="btn btn-sm btn-view">View</a>
+                    <a href="{{ url_for('instructor.edit_material', material_id=material.id) }}" class="btn btn-sm btn-edit">Edit</a>
+                    <form method="POST" action="{{ url_for('instructor.delete_material', material_id=material.id) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this material?');">
+                        <button type="submit" class="btn btn-sm btn-delete">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card">
+            <p>No materials uploaded yet. <a href="{{ url_for('instructor.add_materials', course_id=course.id) }}">Add your first material</a></p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Assignments Section -->
+<div class="section-container">
+    <div class="section-header">
+        <h3>📝 Assignments</h3>
+        <a href="{{ url_for('instructor.create_assignment', course_id=course.id) }}" class="btn btn-sm">Create New Assignment</a>
+    </div>
+    
+    {% if assignments %}
+        <div class="assignments-grid">
+            {% for assignment in assignments %}
+            <div class="card assignment-item">
+                <h4>{{ assignment.title }}</h4>
+                <p>{{ assignment.description[:100] }}{% if assignment.description|length > 100 %}...{% endif %}</p>
+                
+                <div class="assignment-meta">
+                    <p><strong>Max Score:</strong> {{ assignment.max_score }}</p>
+                    <p><strong>Due Date:</strong> {{ assignment.due_date }}</p>
+                    <p><strong>Submissions:</strong> {{ assignment.submission_count }}</p>
+                </div>
+                
+                <div class="item-actions">
+    {% if assignment.submission_count > 0 %}
+    <a href="{{ url_for('instructor.validate_assignments', course_id=course.id) }}" class="btn btn-sm btn-success">Grade ({{ assignment.submission_count }})</a>
+    {% endif %}
+    
+    {% if assignment.submission_count >= 4 %}
+    <form method="POST" action="{{ url_for('instructor.enable_peer_review', assignment_id=assignment.id) }}" style="display:inline;">
+        <button type="submit" class="btn btn-sm" style="background-color: #17a2b8; color: white;">Enable Peer Review</button>
+    </form>
+    <a href="{{ url_for('instructor.view_peer_reviews', assignment_id=assignment.id) }}" class="btn btn-sm" style="background-color: #6f42c1; color: white;">View Peer Reviews</a>
+    {% endif %}
+    
+    <a href="{{ url_for('instructor.edit_assignment', assignment_id=assignment.id) }}" class="btn btn-sm btn-edit">Edit</a>
+    <form method="POST" action="{{ url_for('instructor.delete_assignment', assignment_id=assignment.id) }}" style="display:inline;" onsubmit="return confirm('Are you sure? This will delete all submissions too!');">
+        <button type="submit" class="btn btn-sm btn-delete">Delete</button>
+    </form>
+</div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card">
+            <p>No assignments yet. <a href="{{ url_for('instructor.create_assignment', course_id=course.id) }}">Create your first assignment</a></p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.page-header h2 {
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.section-container {
+    margin-bottom: 40px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.section-header h3 {
+    color: #333;
+    font-size: 22px;
+}
+
+.materials-grid,
+.assignments-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.material-item,
+.assignment-item {
+    border-left: 4px solid #007bff;
+}
+
+.material-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+}
+
+.material-item h4,
+.assignment-item h4 {
+    color: #333;
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+
+.assignment-meta {
+    background-color: #f8f9fa;
+    padding: 10px;
+    border-radius: 5px;
+    margin: 15px 0;
+}
+
+.assignment-meta p {
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+.item-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #e9ecef;
+}
+
+.btn-view {
+    background-color: #17a2b8;
+    color: white;
+}
+
+.btn-view:hover {
+    background-color: #138496;
+}
+
+.btn-edit {
+    background-color: #ffc107;
+    color: #000;
+}
+
+.btn-edit:hover {
+    background-color: #e0a800;
+}
+
+.btn-delete {
+    background-color: #dc3545;
+    color: white;
+}
+
+.btn-delete:hover {
+    background-color: #c82333;
+}
+
+.btn-success {
+    background-color: #28a745;
+    color: white;
+}
+
+.btn-success:hover {
+    background-color: #218838;
+}
+</style>
+{% endblock %}

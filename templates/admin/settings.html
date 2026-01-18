@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>⚙️ System Settings</h2>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<div class="settings-container">
+    <form method="POST" action="{{ url_for('admin.settings') }}" id="settingsForm">
+        
+        <!-- General Settings -->
+        <div class="card settings-section">
+            <h3>General Settings</h3>
+            
+            <div class="form-group">
+                <label for="site_name">Site Name</label>
+                <input type="text" id="site_name" name="site_name" 
+                       value="{{ settings.get('site_name', {}).get('value', 'Learning Management System') }}" 
+                       required>
+                <small>The name displayed on the website</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="max_file_size">Maximum File Upload Size (MB)</label>
+                <input type="number" id="max_file_size" name="max_file_size" 
+                       value="{{ settings.get('max_file_size', {}).get('value', '50') }}" 
+                       min="1" max="500" required>
+                <small>Maximum size for uploaded files (1-500 MB)</small>
+                <div class="current-value">
+                    Current: {{ settings.get('max_file_size', {}).get('value', '50') }} MB
+                </div>
+            </div>
+        </div>
+        
+        <!-- User Management Settings -->
+        <div class="card settings-section">
+            <h3>User Management</h3>
+            
+            <div class="form-group checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="allow_registration" 
+                           {% if settings.get('allow_registration', {}).get('value', '1') == '1' %}checked{% endif %}>
+                    <span>Allow New User Registration</span>
+                </label>
+                <small>Enable students and instructors to register new accounts</small>
+            </div>
+        </div>
+        
+        <!-- Notification Settings -->
+        <div class="card settings-section">
+            <h3>Notifications</h3>
+            
+            <div class="form-group checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="email_notifications" 
+                           {% if settings.get('email_notifications', {}).get('value', '1') == '1' %}checked{% endif %}>
+                    <span>Enable Email Notifications</span>
+                </label>
+                <small>Send email notifications for assignments and grades (Feature under development)</small>
+            </div>
+        </div>
+        
+        <!-- Peer Review Settings -->
+        <div class="card settings-section peer-review-section">
+            <h3>Peer Review System</h3>
+            
+            <div class="form-group checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="peer_review_enabled" id="peer_review_enabled"
+                           {% if settings.get('peer_review_enabled', {}).get('value', '1') == '1' %}checked{% endif %}>
+                    <span>Enable Peer Review Feature</span>
+                </label>
+                <small>Allow students to review each other's assignments</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="min_peer_reviewers">Number of Peer Reviewers per Submission</label>
+                <input type="number" id="min_peer_reviewers" name="min_peer_reviewers" 
+                       value="{{ settings.get('min_peer_reviewers', {}).get('value', '3') }}" 
+                       min="1" max="10" required>
+                <small>How many peers should review each submission (1-10)</small>
+                <div class="current-value">
+                    Current: {{ settings.get('min_peer_reviewers', {}).get('value', '3') }} reviewers
+                </div>
+            </div>
+        </div>
+        
+        <!-- Save Button -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-large">💾 Save All Settings</button>
+            <button type="reset" class="btn btn-secondary">Reset Changes</button>
+        </div>
+    </form>
+    
+    <!-- Settings Info -->
+    <div class="card settings-info">
+        <h3>ℹ️ Settings Information</h3>
+        <ul>
+            <li><strong>Last Updated:</strong> {{ settings.get('max_file_size', {}).get('updated_at', 'Never') if settings.get('max_file_size') else 'Never' }}</li>
+            <li><strong>Total Settings:</strong> {{ settings|length }}</li>
+            <li><strong>Status:</strong> <span class="status-badge active">System Active</span></li>
+        </ul>
+    </div>
+</div>
+
+<style>
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.settings-container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.settings-section {
+    margin-bottom: 25px;
+    border-left: 4px solid #007bff;
+}
+
+.settings-section h3 {
+    color: #333;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e9ecef;
+    font-size: 20px;
+}
+
+.peer-review-section {
+    border-left-color: #6f42c1;
+}
+
+.checkbox-group {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: auto;
+    margin-right: 10px;
+    transform: scale(1.2);
+    cursor: pointer;
+}
+
+.checkbox-label span {
+    font-size: 16px;
+    color: #333;
+}
+
+.current-value {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background-color: #e7f3ff;
+    border-left: 3px solid #007bff;
+    color: #004085;
+    font-weight: 500;
+    border-radius: 3px;
+    font-size: 14px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 2px solid #e9ecef;
+}
+
+.btn-large {
+    padding: 12px 30px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.settings-info {
+    background-color: #f8f9fa;
+    border-left: 4px solid #28a745;
+    margin-top: 30px;
+}
+
+.settings-info h3 {
+    color: #333;
+    margin-bottom: 15px;
+}
+
+.settings-info ul {
+    list-style: none;
+    padding: 0;
+}
+
+.settings-info li {
+    padding: 8px 0;
+    color: #666;
+    font-size: 14px;
+}
+
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-weight: 500;
+    font-size: 13px;
+}
+
+.status-badge.active {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn-large {
+        width: 100%;
+    }
+}
+</style>
+
+<script>
+// Form validation
+document.getElementById('settingsForm').addEventListener('submit', function(e) {
+    const maxSize = parseInt(document.getElementById('max_file_size').value);
+    const minReviewers = parseInt(document.getElementById('min_peer_reviewers').value);
+    
+    if (maxSize < 1 || maxSize > 500) {
+        e.preventDefault();
+        alert('Maximum file size must be between 1 and 500 MB');
+        return false;
+    }
+    
+    if (minReviewers < 1 || minReviewers > 10) {
+        e.preventDefault();
+        alert('Number of peer reviewers must be between 1 and 10');
+        return false;
+    }
+    
+    // Confirm before saving
+    if (!confirm('Are you sure you want to update system settings?')) {
+        e.preventDefault();
+        return false;
+    }
+});
+
+// Show confirmation message on reset
+document.querySelector('button[type="reset"]').addEventListener('click', function(e) {
+    if (!confirm('Are you sure you want to reset all changes?')) {
+        e.preventDefault();
+    }
+});
+</script>
+{% endblock %}
